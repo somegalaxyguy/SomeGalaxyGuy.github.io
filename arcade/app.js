@@ -328,8 +328,8 @@ const TEASERS = [
     id: 'fnaf2-teaser',
     title: "Five Nights at TClark's 2",
     cover: 'img/fnaf2.webp',
-    tagline: 'He's coming back for you.',
-    about: 'You survived the first five nights. TClark didn't forget. The sequel is on its way.',
+    tagline: "He's coming back for you.",
+    about: "You survived the first five nights. TClark didn't forget. The sequel is on its way.",
     sequelOf: 'five-nights-at-tclarks'
   }
 ];

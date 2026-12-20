@@ -116,6 +116,7 @@ const GAMES = [
 
 // Newest first. Shown in "Updates" on the home page.
 const UPDATES = [
+  { date: '2026-12-20', game: 'five-nights-at-tclarks', title: "Five Nights at TClark's 2 is coming", text: 'The sequel is on its way. Play the first one while you wait.' },
   { date: '2026-12-18', game: 'tclark-smackdown', title: 'TClark Smackdown! update', text: 'New fighter Ekene, the Carton King, plus finishers: fill your meter, get close and press T.' },
   { date: '2026-12-17', game: 'tclark-smackdown', title: 'TClark Smackdown! is out', text: 'A platform fighter for up to 4 players on one computer, with bots and a training mode.' },
   { date: '2026-12-17', game: 'christopher-kart', title: 'Christopher Kart is out', text: 'Race teachers around Christopher High on five tracks, with items, loops and multiplayer.' },
@@ -320,8 +321,22 @@ function renderHome() {
   renderLatest();
 }
 
-// The top spot takes turns showing the original games.
-const FEATURED = ['tclark-is-watching', 'five-nights-at-tclarks'];
+// Games that aren't out yet. They only show up as a teaser in the top spot (not in the games list).
+// When one comes out, delete it from here and add it to GAMES.
+const TEASERS = [
+  {
+    id: 'fnaf2-teaser',
+    title: "Five Nights at TClark's 2",
+    cover: 'img/fnaf2.webp',
+    tagline: 'He’s coming back for you.',
+    about: 'You survived the first five nights. TClark didn’t forget. The sequel is on its way.',
+    sequelOf: 'five-nights-at-tclarks'
+  }
+];
+const teaser = id => TEASERS.find(t => t.id === id);
+
+// The top spot takes turns showing the original games, then the teasers.
+const FEATURED = ['tclark-is-watching', 'five-nights-at-tclarks', 'fnaf2-teaser'];
 const HERO_SECONDS = 7;
 let heroIdx = 0, heroHover = false;
 setInterval(() => {
@@ -335,8 +350,24 @@ function renderHero() {
   if (!hero) return;
   hero.onmouseenter = () => { heroHover = true; };
   hero.onmouseleave = () => { heroHover = false; };
+  const dots = FEATURED.map((id, i) => `<button type="button" class="hero-dot ${i === heroIdx ? 'on' : ''}" data-hero="${i}" aria-label="Show ${esc((byId(id) || teaser(id) || {}).title || '')}"></button>`).join('');
+  const t = teaser(FEATURED[heroIdx]);
+  hero.classList.toggle('teaser', !!t);
+  if (t) {
+    const first = byId(t.sequelOf);
+    hero.innerHTML = `
+    <div class="hero-dots">${dots}</div>
+    <div class="hero-text">
+      <span class="label">Coming soon</span>
+      <h1>${esc(t.title)}</h1>
+      <p class="tagline">${esc(t.tagline)}</p>
+      <p class="about">${esc(t.about)}</p>
+      ${first ? `<div class="row"><a class="btn main" href="#/game/${first.id}">Play the first one</a></div>` : ''}
+    </div>
+    <div class="frame hero-art"><img src="${t.cover}" alt="${esc(t.title)} cover"><span class="soon-stamp">Coming soon</span></div>`;
+    return;
+  }
   const g = byId(FEATURED[heroIdx]) || newest();
-  const dots = FEATURED.map((id, i) => `<button type="button" class="hero-dot ${i === heroIdx ? 'on' : ''}" data-hero="${i}" aria-label="Show ${esc(byId(id).title)}"></button>`).join('');
   hero.innerHTML = `
     <div class="hero-dots">${dots}</div>
     <div class="hero-text">
